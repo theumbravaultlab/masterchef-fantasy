@@ -51,15 +51,31 @@ function LogPageInner() {
   if (loading) return <PageLoading />;
   if (!activeSeason) return <NoActiveSeason />;
 
+  // Eligibility for THIS episode's form should reflect who was still in
+  // the competition as of this point in the season — not who's eliminated
+  // by the time you happen to be editing. So only elimination events from
+  // episodes with a strictly earlier episode number count against
+  // eligibility here. This fixes two related cases: (1) editing the very
+  // episode someone was eliminated in — their own elimination event no
+  // longer hides them from that episode's form — and (2) editing an older
+  // episode after later ones already eliminated other people — those
+  // later eliminations no longer incorrectly hide those people from the
+  // older episode's form. Episodes sharing the same episode number as this
+  // one (including this one) never count against each other.
+  const epNumForEligibility = parseInt(epNumber, 10);
+  const episodesForEligibility = Number.isFinite(epNumForEligibility)
+    ? episodes.filter((e) => e.ep_number < epNumForEligibility)
+    : episodes.filter((e) => e.id !== editId);
+
   const roster = activeSeason.draft_complete
     ? [...teamRoster("red", draftPicks, contestants), ...teamRoster("blue", draftPicks, contestants)]
     : contestants;
-  const eligible = roster.filter((c) => !isEliminated(c.id, episodes));
+  const eligible = roster.filter((c) => !isEliminated(c.id, episodesForEligibility));
   const eligibleRed = activeSeason.draft_complete
-    ? teamRoster("red", draftPicks, contestants).filter((c) => !isEliminated(c.id, episodes))
+    ? teamRoster("red", draftPicks, contestants).filter((c) => !isEliminated(c.id, episodesForEligibility))
     : [];
   const eligibleBlue = activeSeason.draft_complete
-    ? teamRoster("blue", draftPicks, contestants).filter((c) => !isEliminated(c.id, episodes))
+    ? teamRoster("blue", draftPicks, contestants).filter((c) => !isEliminated(c.id, episodesForEligibility))
     : [];
 
   function getResult(chIdx: number, contestantId: string): ChallengeResult {
