@@ -11,6 +11,7 @@ export default function Header() {
       style={{
         borderColor: "var(--gold)",
         background: "linear-gradient(135deg, #1a0000, #0a0a0a 50%, #001a33)",
+        boxShadow: "0 2px 10px rgba(0,0,0,0.5)",
       }}
     >
       <h1 className="order-1 shrink-0 text-[0.85rem] sm:text-[1.1rem] tracking-[2px] uppercase" style={{ color: "var(--gold)" }}>
